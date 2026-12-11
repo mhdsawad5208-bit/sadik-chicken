@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KYHSS School Fee Billing</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+    margin:0;
+    font-family:Arial,sans-serif;
+    background:#eef2f7;
+    color:#222;
+}
+.container{
+    max-width:1100px;
+    margin:25px auto;
+    padding:20px;
+}
+.header{
+    background:#173b70;
+    color:white;
+    padding:22px;
+    text-align:center;
+    border-radius:10px;
+}
+.header h1{margin:0 0 8px}
+.card{
+    background:white;
+    padding:22px;
+    margin-top:20px;
+    border-radius:10px;
+    box-shadow:0 3px 12px #0001;
+}
+h3{
+    color:#173b70;
+    border-bottom:2px solid #e5eaf1;
+    padding-bottom:10px;
+}
+.grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:15px;
+}
+label{
+    display:block;
+    font-size:13px;
+    font-weight:bold;
+    margin-bottom:6px;
+}
+input,select{
+    width:100%;
+    padding:11px;
+    border:1px solid #ccd3df;
+    border-radius:6px;
+    font-size:14px;
+}
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:15px;
+}
+th,td{
+    border:1px solid #ddd;
+    padding:10px;
+    text-align:center;
+}
+th{
+    background:#173b70;
+    color:white;
+}
+td input{min-width:70px}
+button{
+    border:0;
+    padding:11px 17px;
+    border-radius:6px;
+    cursor:pointer;
+    font-weight:bold;
+    margin:5px 3px;
+}
+.primary{background:#173b70;color:white}
+.success{background:#138a53;color:white}
+.danger{background:#d93838;color:white}
+.gray{background:#64748b;color:white}
+.summary{
+    max-width:380px;
+    margin:20px 0 0 auto;
+}
+.summary div{
+    display:flex;
+    justify-content:space-between;
+    padding:9px;
+    border-bottom:1px solid #eee;
+}
+.summary .grand{
+    background:#173b70;
+    color:white;
+    font-size:18px;
+    font-weight:bold;
+}
+.actions{margin-top:20px}
+.search{margin-bottom:15px}
+#receipt{display:none}
+.small{font-size:12px;color:#666}
+
+@media(max-width:700px){
+    .grid{grid-template-columns:1fr 1fr}
+    .container{padding:10px}
+    .card{padding:12px;overflow-x:auto}
+    table{min-width:650px}
+}
+@media print{
+    body{background:white}
+    .container{margin:0;padding:0;max-width:none}
+    .header,.card:not(#receipt){display:none!important}
+    #receipt{display:block!important}
+    #receipt .card{box-shadow:none;border:0}
+    .no-print{display:none!important}
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<div class="header">
+    <h1 id="schoolHeading">KYHSS SCHOOL</h1>
+    <p id="schoolAddress">School Fee Billing System</p>
+    <h2>FEE PAYMENT RECEIPT</h2>
+</div>
+
+<div class="card">
+<h3>School Information</h3>
+<div class="grid">
+    <div>
+        <label>School Name</label>
+        <input id="schoolName" value="KYHSS SCHOOL">
+    </div>
+    <div>
+        <label>School Address</label>
+        <input id="schoolAddr" placeholder="Enter school address">
+    </div>
+    <div>
+        <label>Phone Number</label>
+        <input id="schoolPhone" placeholder="School phone number">
+    </div>
+</div>
+</div>
+
+<div class="card">
+<h3>Student Details</h3>
+<div class="grid">
+    <div>
+        <label>Bill Number</label>
+        <input id="billNo" readonly>
+    </div>
+    <div>
+        <label>Bill Date</label>
+        <input type="date" id="billDate">
+    </div>
+    <div>
+        <label>Admission Number</label>
+        <input id="admission" placeholder="Admission number">
+    </div>
+    <div>
+        <label>Student Name</label>
+        <input id="student" placeholder="Student full name">
+    </div>
+    <div>
+        <label>Class</label>
+        <input id="className" placeholder="Class / Division">
+    </div>
+    <div>
+        <label>Academic Year</label>
+        <input id="academicYear" placeholder="2026-2027">
+    </div>
+</div>
+</div>
+
+<div class="card">
+<h3>Fee Details</h3>
+<table id="feeTable">
+<thead>
+<tr>
+    <th>Fee Description</th>
+    <th>Quantity</th>
+    <th>Rate (₹)</th>
+    <th>Amount (₹)</th>
+    <th class="no-print">Action</th>
+</tr>
+</thead>
+<tbody id="feeBody"></tbody>
+</table>
+
+<button class="primary no-print" onclick="addRow()">+ Add Fee Item</button>
+
+<div class="summary">
+    <div><span>Subtotal</span><b id="subtotal">₹0.00</b></div>
+    <div>
+        <span>Discount (₹)</span>
+        <input id="discount" type="number" min="0" value="0"
+        style="width:120px" oninput="calculate()">
+    </div>
+    <div>
+        <span>GST (%)</span>
+        <input id="gst" type="number" min="0" max="100" value="0"
+        style="width:120px" oninput="calculate()">
+    </div>
+    <div><span>GST Amount</span><b id="gstAmount">₹0.00</b></div>
+    <div class="grand"><span>Grand Total</span><b id="grandTotal">₹0.00</b></div>
+</div>
+</div>
+
+<div class="card">
+<h3>Payment Details</h3>
+<div class="grid">
+    <div>
+        <label>Paid Amount (₹)</label>
+        <input type="number" id="paid" min="0" value="0" oninput="calculate()">
+    </div>
+    <div>
+        <label>Payment Mode</label>
+        <select id="paymentMode">
+            <option>Cash</option>
+            <option>UPI</option>
+            <option>Bank Transfer</option>
+            <option>Cheque</option>
+            <option>Card</option>
+        </select>
+    </div>
+    <div>
+        <label>Transaction / Reference Number</label>
+        <input id="transaction" placeholder="Optional">
+    </div>
+</div>
+
+<div class="summary">
+    <div><span>Paid Amount</span><b id="paidDisplay">₹0.00</b></div>
+    <div><span>Balance Due</span><b id="balance">₹0.00</b></div>
+    <div><span>Payment Status</span><b id="status">UNPAID</b></div>
+</div>
+
+<div style="margin-top:20px">
+    <label>Remarks</label>
+    <input id="remarks" placeholder="Enter remarks">
+</div>
+
+<div class="actions no-print">
+    <button class="success" onclick="saveBill()">Save Bill</button>
+    <button class="primary" onclick="printBill()">Print Bill / PDF</button>
+    <button class="gray" onclick="newBill()">New Bill</button>
+</div>
+<p class="small">Saved bills are stored in this browser on this device.</p>
+</div>
+
+<div class="card no-print">
+<h3>Previous Bills</h3>
+<input class="search" id="search" placeholder="Search bill number or student name..."
+oninput="showBills()">
+<table>
+<thead>
+<tr>
+<th>Bill No</th>
+<th>Student</th>
+<th>Date</th>
+<th>Total</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody id="billHistory"></tbody>
+</table>
+</div>
+
+<div id="receipt">
+<div class="card">
+    <div style="text-align:center;border-bottom:2px solid #173b70;padding-bottom:15px">
+        <h1 id="rSchool">KYHSS SCHOOL</h1>
+        <p id="rAddress"></p>
+        <p id="rPhone"></p>
+        <h2>FEE PAYMENT RECEIPT</h2>
+    </div>
+
+    <p><b>Bill Number:</b> <span id="rBill"></span>
+    <span style="float:right"><b>Date:</b> <span id="rDate"></span></span></p>
+
+    <p><b>Student Name:</b> <span id="rStudent"></span></p>
+    <p><b>Admission No:</b> <span id="rAdmission"></span></p>
+    <p><b>Class:</b> <span id="rClass"></span>
+    <span style="float:right"><b>Academic Year:</b> <span id="rYear"></span></span></p>
+
+    <table>
+        <thead>
+        <tr>
+            <th>Description</th>
+            <th>Quantity</th>
+            <th>Rate</th>
+            <th>Amount</th>
+        </tr>
+        </thead>
+        <tbody id="rItems"></tbody>
+    </table>
+
+    <div class="summary">
+        <div><span>Subtotal</span><b id="rSubtotal"></b></div>
+        <div><span>Discount</span><b id="rDiscount"></b></div>
+        <div><span>GST</span><b id="rGST"></b></div>
+        <div><span>Grand Total</span><b id="rTotal"></b></div>
+        <div><span>Paid</span><b id="rPaid"></b></div>
+        <div><span>Balance</span><b id="rBalance"></b></div>
+        <div><span>Status</span><b id="rStatus"></b></div>
+    </div>
+
+    <p><b>Payment Mode:</b> <span id="rMode"></span></p>
+    <p><b>Transaction:</b> <span id="rTransaction"></span></p>
+    <p><b>Remarks:</b> <span id="rRemarks"></span></p>
+
+    <div style="display:flex;justify-content:space-between;margin-top:65px">
+        <b>Parent Signature</b>
+        <b>Authorized Signature</b>
+    </div>
+    <p style="text-align:center;margin-top:35px">
+        Thank you! Please keep this receipt for future reference.
+    </p>
+</div>
+</div>
+
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let bills = JSON.parse(localStorage.getItem("kyhss_bills") || "[]");
+
+function money(n){
+    return "₹" + Number(n || 0).toFixed(2);
+}
+
+function dateToday(){
+    const d = new Date();
+    return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+
+function nextBillNo(){
+    return "KYHSS-" + String(Date.now()).slice(-8);
+}
+
+function addRow(description="",qty=1,rate=0){
+    const tr=document.createElement("tr");
+    tr.innerHTML=`
+        <td><input class="desc" placeholder="Fee name"></td>
+        <td><input class="qty" type="number" min="0" value="${qty}"></td>
+        <td><input class="rate" type="number" min="0" value="${rate}"></td>
+        <td class="amount">₹0.00</td>
+        <td class="no-print"><button class="danger" onclick="this.closest('tr').remove();calculate()">Remove</button></td>
+    `;
+    $("feeBody").appendChild(tr);
+    tr.querySelector(".desc").value=description;
+    tr.querySelectorAll("input").forEach(i=>i.addEventListener("input",calculate));
+    calculate();
+}
+
+function calculate(){
+    let subtotal=0;
+    document.querySelectorAll("#feeBody tr").forEach(tr=>{
+        const qty=Math.max(0,Number(tr.querySelector(".qty").value)||0);
+        const rate=Math.max(0,Number(tr.querySelector(".rate").value)||0);
+        const amount=qty*rate;
+        tr.querySelector(".amount").textContent=money(amount);
+        subtotal+=amount;
+    });
+
+    const discount=Math.max(0,Number($("discount").value)||0);
+    const taxable=Math.max(0,subtotal-discount);
+    const gstRate=Math.max(0,Number($("gst").value)||0);
+    const gst=taxable*gstRate/100;
+    const total=taxable+gst;
+    const paid=Math.max(0,Number($("paid").value)||0);
+    const balance=total-paid;
+
+    $("subtotal").textContent=money(subtotal);
+    $("gstAmount").textContent=money(gst);
+    $("grandTotal").textContent=money(total);
+    $("paidDisplay").textContent=money(paid);
+    $("balance").textContent=money(balance);
+
+    $("status").textContent=balance<=0?"PAID":paid>0?"PARTIALLY PAID":"UNPAID";
+
+    return {subtotal,discount,gst,total,paid,balance};
+}
+
+function getBill(){
+    const c=calculate();
+    return {
+        id:$("billNo").value,
+        date:$("billDate").value,
+        admission:$("admission").value,
+        student:$("student").value,
+        className:$("className").value,
+        year:$("academicYear").value,
+        school:$("schoolName").value,
+        address:$("schoolAddr").value,
+        phone:$("schoolPhone").value,
+        items:[...document.querySelectorAll("#feeBody tr")].map(tr=>({
+            desc:tr.querySelector(".desc").value,
+            qty:Number(tr.querySelector(".qty").value)||0,
+            rate:Number(tr.querySelector(".rate").value)||0
+        })),
+        ...c,
+        gstRate:Number($("gst").value)||0,
+        mode:$("paymentMode").value,
+        transaction:$("transaction").value,
+        remarks:$("remarks").value
+    };
+}
+
+function saveBill(){
+    const bill=getBill();
+
+    if(!bill.student.trim()){
+        alert("Please enter student name.");
+        return;
+    }
+    if(!bill.items.some(i=>i.desc.trim())){
+        alert("Please add at least one fee item.");
+        return;
+    }
+    if(bill.paid>bill.total){
+        alert("Paid amount cannot exceed the grand total.");
+        return;
+    }
+
+    const index=bills.findIndex(b=>b.id===bill.id);
+    if(index>=0) bills[index]=bill;
+    else bills.unshift(bill);
+
+    try{
+        localStorage.setItem("kyhss_bills",JSON.stringify(bills));
+    }catch(e){
+        alert("Unable to save. Browser storage may be full.");
+        return;
+    }
+
+    showBills();
+    alert("Bill saved successfully!");
+}
+
+function fillReceipt(b){
+    $("rSchool").textContent=b.school;
+    $("rAddress").textContent=b.address;
+    $("rPhone").textContent=b.phone;
+    $("rBill").textContent=b.id;
+    $("rDate").textContent=b.date;
+    $("rStudent").textContent=b.student;
+    $("rAdmission").textContent=b.admission;
+    $("rClass").textContent=b.className;
+    $("rYear").textContent=b.year;
+
+    $("rItems").innerHTML="";
+    b.items.forEach(i=>{
+        const tr=document.createElement("tr");
+        [i.desc,i.qty,money(i.rate),money(i.qty*i.rate)].forEach(v=>{
+            const td=document.createElement("td");
+            td.textContent=v;
+            tr.appendChild(td);
+        });
+        $("rItems").appendChild(tr);
+    });
+
+    $("rSubtotal").textContent=money(b.subtotal);
+    $("rDiscount").textContent=money(b.discount);
+    $("rGST").textContent=money(b.gst);
+    $("rTotal").textContent=money(b.total);
+    $("rPaid").textContent=money(b.paid);
+    $("rBalance").textContent=money(b.balance);
+    $("rStatus").textContent=b.balance<=0?"PAID":b.paid>0?"PARTIALLY PAID":"UNPAID";
+    $("rMode").textContent=b.mode;
+    $("rTransaction").textContent=b.transaction;
+    $("rRemarks").textContent=b.remarks;
+}
+
+function printBill(){
+    const bill=getBill();
+    if(!bill.student.trim()){
+        alert("Enter student name first.");
+        return;
+    }
+    fillReceipt(bill);
+    window.print();
+}
+
+function loadBill(id){
+    const b=bills.find(x=>x.id===id);
+    if(!b)return;
+
+    $("billNo").value=b.id;
+    $("billDate").value=b.date;
+    $("admission").value=b.admission;
+    $("student").value=b.student;
+    $("className").value=b.className;
+    $("academicYear").value=b.year;
+    $("schoolName").value=b.school;
+    $("schoolAddr").value=b.address;
+    $("schoolPhone").value=b.phone;
+    $("discount").value=b.discount;
+    $("gst").value=b.gstRate;
+    $("paid").value=b.paid;
+    $("paymentMode").value=b.mode;
+    $("transaction").value=b.transaction;
+    $("remarks").value=b.remarks;
+
+    $("feeBody").innerHTML="";
+    b.items.forEach(i=>addRow(i.desc,i.qty,i.rate));
+    calculate();
+    window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function deleteBill(id){
+    if(!confirm("Delete this bill permanently?"))return;
+    bills=bills.filter(b=>b.id!==id);
+    localStorage.setItem("kyhss_bills",JSON.stringify(bills));
+    showBills();
+}
+
+function showBills(){
+    const search=$("search").value.toLowerCase();
+    $("billHistory").innerHTML="";
+
+    bills.filter(b=>
+        b.id.toLowerCase().includes(search) ||
+        b.student.toLowerCase().includes(search)
+    ).forEach(b=>{
+        const tr=document.createElement("tr");
+        const values=[b.id,b.student,b.date,money(b.total)];
+        values.forEach(v=>{
+            const td=document.createElement("td");
+            td.textContent=v;
+            tr.appendChild(td);
+        });
+
+        const action=document.createElement("td");
+        const edit=document.createElement("button");
+        edit.className="primary";
+        edit.textContent="View / Edit";
+        edit.onclick=()=>loadBill(b.id);
+
+        const print=document.createElement("button");
+        print.className="success";
+        print.textContent="Print";
+        print.onclick=()=>{fillReceipt(b);window.print()};
+
+        const del=document.createElement("button");
+        del.className="danger";
+        del.textContent="Delete";
+        del.onclick=()=>deleteBill(b.id);
+
+        action.append(edit,print,del);
+        tr.appendChild(action);
+        $("billHistory").appendChild(tr);
+    });
+}
+
+function newBill(){
+    if(!confirm("Create a new bill?"))return;
+    $("billNo").value=nextBillNo();
+    $("billDate").value=dateToday();
+    ["admission","student","className","academicYear","transaction","remarks"].forEach(id=>$(id).value="");
+    $("discount").value=0;
+    $("gst").value=0;
+    $("paid").value=0;
+    $("paymentMode").value="Cash";
+    $("feeBody").innerHTML="";
+    addRow();
+    calculate();
+}
+
+$("schoolName").addEventListener("input",()=>{$("schoolHeading").textContent=$("schoolName").value});
+$("schoolAddr").addEventListener("input",()=>{$("schoolAddress").textContent=$("schoolAddr").value});
+
+newBill();
+showBills();
+</script>
+</body>
+</html>
