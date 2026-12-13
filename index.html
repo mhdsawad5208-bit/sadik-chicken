@@ -1,5 +1,5 @@
  <!DOCTYPE html>
-<html lang="ml">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -13,7 +13,6 @@ body{
   color:#0f172a;
 }
 
-/* 4 Top Tabs */
 .top-tabs{
   position:sticky;
   top:0;
@@ -42,9 +41,9 @@ body{
 }
 
 .wrap{
-  max-width:760px;
+  max-width:780px;
   margin:0 auto;
-  padding:12px 10px 40px;
+  padding:12px 10px 44px;
 }
 
 .card{
@@ -83,11 +82,32 @@ input:focus,select:focus,textarea:focus{
   grid-template-columns:1fr 1fr;
   gap:10px;
 }
-.row-3{
+
+.dash-grid{
   display:grid;
   grid-template-columns:repeat(3,1fr);
   gap:8px;
+  margin-top:10px;
 }
+.dash-box{
+  background:#f8fafc;
+  border:1px solid #e2e8f0;
+  border-radius:12px;
+  padding:12px 8px;
+  text-align:center;
+}
+.dash-label{
+  font-size:11.5px;
+  font-weight:700;
+  color:#475569;
+  margin-bottom:4px;
+}
+.dash-val{
+  font-size:17px;
+  font-weight:800;
+  color:#0f172a;
+}
+.dash-val.green{color:#15803d}
 
 .btn{
   width:100%;
@@ -110,10 +130,10 @@ input:focus,select:focus,textarea:focus{
   font-size:12.5px;
   border-radius:8px;
 }
+.btn.view{background:#e0f2fe;color:#0369a1}
 .btn.edit{background:#dbeafe;color:#1d4ed8}
 .btn.del{background:#fee2e2;color:#dc2626}
 
-/* Toast Notification */
 #toast{
   position:fixed;
   bottom:18px;
@@ -149,7 +169,7 @@ input:focus,select:focus,textarea:focus{
 table{
   width:100%;
   border-collapse:collapse;
-  min-width:480px;
+  min-width:500px;
 }
 th{
   background:#f1f5f9;
@@ -214,15 +234,38 @@ td input{
   display:flex;
   gap:6px;
   flex-wrap:wrap;
+  align-items:center;
+}
+
+/* Modal for View Receipt */
+.modal-backdrop{
+  position:fixed;
+  inset:0;
+  background:rgba(15,23,42,.55);
+  z-index:500;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:12px;
+}
+.modal-box{
+  background:#fff;
+  border-radius:14px;
+  padding:16px;
+  width:100%;
+  max-width:540px;
+  max-height:88vh;
+  overflow-y:auto;
+  box-shadow:0 12px 32px rgba(0,0,0,.25);
 }
 
 .hide{display:none!important}
 
-/* Receipt Print View */
+/* Print View */
 #printReceipt{display:none}
 @media print{
   body{background:#fff}
-  .top-tabs,.no-print,#toast{display:none!important}
+  .top-tabs,.no-print,#toast,.modal-backdrop{display:none!important}
   .wrap{padding:0;max-width:100%}
   .card{box-shadow:none;padding:6px;margin:0}
   #printReceipt{display:block!important}
@@ -240,25 +283,46 @@ td input{
 
 <div class="wrap">
 
-  <!-- TAB 1: HOME (SHOP DETAILS) -->
+  <!-- TAB 1: HOME -->
   <section id="tabHome" class="hide no-print">
     <div class="card">
-      <h3 style="margin:0 0 10px">കടയുടെ വിവരങ്ങൾ (Shop Details)</h3>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <h3 style="margin:0">Daily Dashboard</h3>
+        <input type="date" id="dashDate" style="width:auto;padding:7px 10px;font-size:13.5px">
+      </div>
+      <div class="dash-grid">
+        <div class="dash-box">
+          <div class="dash-label">Chicken Given</div>
+          <div class="dash-val" id="dashChicken">0.000 KG</div>
+        </div>
+        <div class="dash-box">
+          <div class="dash-label">Daily Collection</div>
+          <div class="dash-val green" id="dashCollection">₹0.00</div>
+        </div>
+        <div class="dash-box">
+          <div class="dash-label">Total Bills</div>
+          <div class="dash-val" id="dashBills">0</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin:0 0 10px">Shop Details</h3>
       <div class="field">
-        <label>കടയുടെ പേര് (Shop Name) *</label>
-        <input id="shopName" placeholder="ഉദാ: Sadik Chicken Center">
+        <label>Shop Name</label>
+        <input id="shopName" placeholder="Enter shop name">
       </div>
       <div class="field">
-        <label>വിലാസം (Address)</label>
-        <textarea id="shopAddress" rows="2" placeholder="സ്ഥലം, റോഡ്, പിൻകോഡ്"></textarea>
+        <label>Address</label>
+        <textarea id="shopAddress" rows="2" placeholder="Enter shop address"></textarea>
       </div>
       <div class="row-2">
         <div class="field">
-          <label>ഫോൺ നമ്പർ (Phone)</label>
-          <input id="shopPhone" type="tel" placeholder="9876543210">
+          <label>Phone Number</label>
+          <input id="shopPhone" type="tel" placeholder="Phone number">
         </div>
         <div class="field">
-          <label>GST / Lic No (Optional)</label>
+          <label>GST / License No</label>
           <input id="shopGst" placeholder="GST / License">
         </div>
       </div>
@@ -266,18 +330,18 @@ td input{
     </div>
   </section>
 
-  <!-- TAB 2: CUSTOMER ADD & LIST -->
+  <!-- TAB 2: CUSTOMER -->
   <section id="tabCust" class="hide no-print">
     <div class="card">
       <h3 style="margin:0 0 10px" id="custFormTitle">Add Customer</h3>
       <div class="row-2">
         <div class="field">
-          <label>Customer Name *</label>
-          <input id="custName" placeholder="കസ്റ്റമറുടെ പേര്">
+          <label>Customer Name</label>
+          <input id="custName" placeholder="Customer name">
         </div>
         <div class="field">
-          <label>Phone / Note (Optional)</label>
-          <input id="custPhone" placeholder="ഫോൺ / വിവരം">
+          <label>Phone / Note</label>
+          <input id="custPhone" placeholder="Phone or note">
         </div>
       </div>
       <div class="action-row" style="margin-top:0">
@@ -287,14 +351,14 @@ td input{
     </div>
 
     <div class="card">
-      <h3 style="margin:0 0 8px">Saved Customers</h3>
+      <h3 style="margin:0 0 8px">Customers</h3>
       <div class="tablewrap">
         <table style="min-width:100%">
           <thead>
             <tr>
               <th>Customer Name</th>
               <th>Phone / Note</th>
-              <th>Action</th>
+              <th>Actions</th>
             </tr>
           </thead>
           <tbody id="custListBody"></tbody>
@@ -306,14 +370,20 @@ td input{
   <!-- TAB 3: BILL -->
   <section id="tabBill">
     <div class="card no-print">
-      <div class="field" style="margin-bottom:0">
-        <label>Select Customer</label>
-        <select id="custSelect">
-          <option value="">-- Select Customer --</option>
-        </select>
+      <div class="row-2" style="margin-bottom:0">
+        <div class="field" style="margin-bottom:0">
+          <label>Select Customer</label>
+          <select id="custSelect">
+            <option value="">-- Select Customer --</option>
+          </select>
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label>Bill Date</label>
+          <input type="date" id="billDate">
+        </div>
       </div>
       <div id="editingBillBanner" class="hide" style="margin-top:10px;padding:8px 10px;background:#fef3c7;border-radius:8px;font-size:13px;font-weight:700;color:#92400e">
-        Editing Saved Bill: <span id="editingBillIdText"></span>
+        Editing Receipt: <span id="editingBillNoText"></span>
       </div>
     </div>
 
@@ -325,7 +395,7 @@ td input{
               <th>Chicken &amp; Box Wt</th>
               <th>Box Wt Only</th>
               <th>Chicken Wt</th>
-              <th>Rate (₹)</th>
+              <th>Rate</th>
               <th>Amount</th>
               <th></th>
             </tr>
@@ -344,8 +414,8 @@ td input{
         <button type="button" class="btn" id="btnSavePrint">Save &amp; Print</button>
       </div>
       <div class="action-row">
-        <button type="button" class="btn gray" id="btnSaveOnly">Save Bill Only</button>
-        <button type="button" class="btn orange" id="btnClearBill">New / Clear Bill</button>
+        <button type="button" class="btn gray" id="btnSaveOnly">Save Bill</button>
+        <button type="button" class="btn orange" id="btnClearBill">New Bill</button>
       </div>
     </div>
 
@@ -358,7 +428,7 @@ td input{
           <div style="font-size:13px;margin-top:3px" id="pShopMeta"></div>
         </div>
         <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:8px">
-          <span>Bill: <span id="pBillId"></span></span>
+          <span>Receipt No: <span id="pReceiptNo"></span></span>
           <span>Date: <span id="pDate"></span></span>
         </div>
         <div style="font-size:14px;font-weight:700;margin-bottom:8px">
@@ -389,28 +459,61 @@ td input{
     <div class="card">
       <div class="row-2" style="margin-bottom:10px">
         <div>
-          <label>Filter by Customer</label>
+          <label>Customer</label>
           <select id="repCustFilter">
             <option value="">All Customers</option>
           </select>
         </div>
         <div>
-          <label>Filter by Date</label>
+          <label>Date</label>
           <input type="date" id="repDateFilter">
         </div>
       </div>
       <div class="total-box" style="margin-top:0">
-        <div class="total-wt">Bills: <span id="repCount">0</span> | Wt: <span id="repTotWt">0.000</span> KG</div>
+        <div class="total-wt">Receipts: <span id="repCount">0</span> | Chicken Wt: <span id="repTotWt">0.000</span> KG</div>
         <div class="total-amt">₹<span id="repTotAmt">0.00</span></div>
       </div>
     </div>
 
     <div class="card">
-      <h3 style="margin:0 0 10px">Saved Receipts / Bills</h3>
+      <h3 style="margin:0 0 10px">Saved Receipts</h3>
       <div id="reportList"></div>
     </div>
   </section>
 
+</div>
+
+<!-- VIEW RECEIPT MODAL -->
+<div id="viewModal" class="modal-backdrop hide no-print">
+  <div class="modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <h3 style="margin:0" id="vReceiptTitle">Receipt Details</h3>
+      <button type="button" class="btn sm gray" id="btnCloseModal">✕</button>
+    </div>
+    <div style="font-size:13px;color:#334155;margin-bottom:8px" id="vMeta"></div>
+    <div class="tablewrap">
+      <table style="min-width:100%">
+        <thead>
+          <tr>
+            <th>Chicken &amp; Box</th>
+            <th>Box Wt</th>
+            <th>Chicken Wt</th>
+            <th>Rate</th>
+            <th>Amount</th>
+          </tr>
+        </thead>
+        <tbody id="vBody"></tbody>
+      </table>
+    </div>
+    <div style="margin-top:12px;display:flex;justify-content:space-between;font-size:15px;font-weight:800">
+      <span>Chicken Wt: <span id="vTotWt"></span> KG</span>
+      <span>Total: ₹<span id="vTotAmt"></span></span>
+    </div>
+    <div class="action-row">
+      <button type="button" class="btn blue" id="btnModalPrint">Print Receipt</button>
+      <button type="button" class="btn gray" id="btnModalCloseBottom">Close</button>
+    </div>
+  </div>
 </div>
 
 <div id="toast"></div>
@@ -445,18 +548,29 @@ const CUST_COL = "chicken_customers";
 const BILL_COL = "chicken_bills";
 const SHOP_COL = "chicken_shop_info";
 
+function todayStr(){
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
 let shopInfo = JSON.parse(localStorage.getItem("sadik_shop_info") || '{"name":"","address":"","phone":"","gst":""}');
-let customers = JSON.parse(localStorage.getItem("sadik_customers_v2") || "[]");
-let bills = JSON.parse(localStorage.getItem("sadik_bills_v2") || "[]");
+let customers = JSON.parse(localStorage.getItem("sadik_customers_v3") || "[]");
+let bills = JSON.parse(localStorage.getItem("sadik_bills_v3") || "[]");
 
 let selectedCustomer = "";
+let currentBillDate = todayStr();
+let activeDraftBillId = "";
+let activeDraftReceiptNo = 0;
 let editingCustIndex = -1;
-let editingCustDocId = "";
-let editingBillId = "";
 let rows = [{ gross: "", boxOnly: "", rate: "" }];
 let cloudReady = false;
+let modalBillObj = null;
 
 const $ = id => document.getElementById(id);
+const TRASH_ICON = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14H6L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4h6v2"></path></svg>`;
 
 let toastTimer;
 function showToast(msg, type = "ok"){
@@ -466,7 +580,7 @@ function showToast(msg, type = "ok"){
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => {
     el.className = "";
-  }, 2600);
+  }, 2500);
 }
 
 function esc(v){
@@ -477,6 +591,23 @@ function esc(v){
 
 function makeId(prefix){
   return prefix + "_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+}
+
+function ensureReceiptNumbers(){
+  const sortedAsc = [...bills].sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+  sortedAsc.forEach((b, idx) => {
+    if(!b.receiptNo) b.receiptNo = idx + 1;
+  });
+  let maxNo = sortedAsc.reduce((m, b) => Math.max(m, Number(b.receiptNo) || 0), 0);
+  sortedAsc.forEach(b => {
+    if(!b.receiptNo) b.receiptNo = ++maxNo;
+  });
+  bills.sort((a, b) => (Number(a.receiptNo) || 0) - (Number(b.receiptNo) || 0));
+}
+
+function nextReceiptNo(){
+  const maxNo = bills.reduce((m, b) => Math.max(m, Number(b.receiptNo) || 0), 0);
+  return maxNo + 1;
 }
 
 async function initCloud(){
@@ -497,24 +628,24 @@ async function initCloud(){
     custSnap.forEach(d => cList.push({ id: d.id, ...d.data() }));
     if(cList.length){
       customers = cList;
-      localStorage.setItem("sadik_customers_v2", JSON.stringify(customers));
+      localStorage.setItem("sadik_customers_v3", JSON.stringify(customers));
     }
 
     const billSnap = await getDocs(collection(db, BILL_COL));
     const bList = [];
     billSnap.forEach(d => bList.push({ id: d.id, ...d.data() }));
     if(bList.length){
-      bList.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
       bills = bList;
-      localStorage.setItem("sadik_bills_v2", JSON.stringify(bills));
+      ensureReceiptNumbers();
+      localStorage.setItem("sadik_bills_v3", JSON.stringify(bills));
     }
 
     fillShopInputs();
+    renderDashboard();
     renderCustomers();
     renderReport();
   }catch(e){
     cloudReady = false;
-    showToast("Offline mode (Local save active)", "err");
   }
 }
 
@@ -529,11 +660,25 @@ function switchTab(tab){
   $("btnTabBill").classList.toggle("active", tab === "bill");
   $("btnTabReport").classList.toggle("active", tab === "report");
 
+  if(tab === "home") renderDashboard();
   if(tab === "report") renderReport();
   if(tab === "bill") renderCustomerSelect();
 }
 
-/* HOME / SHOP DETAILS */
+/* HOME & DASHBOARD */
+function renderDashboard(){
+  const dVal = $("dashDate").value || todayStr();
+  const dayBills = bills.filter(b => b.date === dVal);
+  const wt = dayBills.reduce((s, b) => s + (Number(b.totalChicken) || 0), 0);
+  const amt = dayBills.reduce((s, b) => s + (Number(b.totalAmount) || 0), 0);
+
+  $("dashChicken").textContent = wt.toFixed(3) + " KG";
+  $("dashCollection").textContent = "₹" + amt.toFixed(2);
+  $("dashBills").textContent = String(dayBills.length);
+}
+
+$("dashDate").addEventListener("change", renderDashboard);
+
 function fillShopInputs(){
   $("shopName").value = shopInfo.name || "";
   $("shopAddress").value = shopInfo.address || "";
@@ -544,7 +689,7 @@ function fillShopInputs(){
 $("btnSaveShop").addEventListener("click", async () => {
   const name = $("shopName").value.trim();
   if(!name){
-    showToast("കടയുടെ പേര് നൽകുക", "err");
+    showToast("Enter shop name", "err");
     return;
   }
   shopInfo = {
@@ -556,21 +701,14 @@ $("btnSaveShop").addEventListener("click", async () => {
   localStorage.setItem("sadik_shop_info", JSON.stringify(shopInfo));
 
   if(cloudReady){
-    try{
-      await setDoc(doc(db, SHOP_COL, "main"), shopInfo, { merge: true });
-      showToast("Shop Details Saved to Firebase ✓", "ok");
-    }catch(e){
-      showToast("Shop Details Saved Locally", "ok");
-    }
-  }else{
-    showToast("Shop Details Saved ✓", "ok");
+    try{ await setDoc(doc(db, SHOP_COL, "main"), shopInfo, { merge: true }); }catch(e){}
   }
+  showToast("Shop Details Saved", "ok");
 });
 
 /* CUSTOMERS */
 function resetCustForm(){
   editingCustIndex = -1;
-  editingCustDocId = "";
   $("custFormTitle").textContent = "Add Customer";
   $("custName").value = "";
   $("custPhone").value = "";
@@ -597,10 +735,10 @@ function renderCustomers(){
         <td>${esc(c.phone || "-")}</td>
         <td style="white-space:nowrap">
           <button type="button" class="btn sm edit" data-edit-cust="${i}">Edit</button>
-          <button type="button" class="btn sm del" data-del-cust="${i}">Delete</button>
+          <button type="button" class="btn sm del" data-del-cust="${i}" title="Delete">${TRASH_ICON}</button>
         </td>
       </tr>`).join("")
-    : '<tr><td colspan="3">No customers added yet</td></tr>';
+    : '<tr><td colspan="3">No customers</td></tr>';
 
   renderCustomerSelect();
 
@@ -614,12 +752,12 @@ $("btnSaveCust").addEventListener("click", async () => {
   const name = $("custName").value.trim();
   const phone = $("custPhone").value.trim();
   if(!name){
-    showToast("Customer Name നൽകുക", "err");
+    showToast("Enter customer name", "err");
     return;
   }
 
   const isEdit = editingCustIndex >= 0 && customers[editingCustIndex];
-  const docKey = isEdit ? (customers[editingCustIndex].id || editingCustDocId || makeId("cust")) : makeId("cust");
+  const docKey = isEdit ? (customers[editingCustIndex].id || makeId("cust")) : makeId("cust");
   const obj = { id: docKey, name, phone };
 
   if(isEdit){
@@ -631,20 +769,14 @@ $("btnSaveCust").addEventListener("click", async () => {
     selectedCustomer = name;
   }
 
-  localStorage.setItem("sadik_customers_v2", JSON.stringify(customers));
+  localStorage.setItem("sadik_customers_v3", JSON.stringify(customers));
   renderCustomers();
 
   if(cloudReady){
-    try{
-      await setDoc(doc(db, CUST_COL, docKey), obj, { merge: true });
-      showToast(isEdit ? "Customer Updated ✓" : "Customer Saved ✓", "ok");
-    }catch(e){
-      showToast("Saved Locally (Firebase error)", "err");
-    }
-  }else{
-    showToast(isEdit ? "Customer Updated ✓" : "Customer Saved ✓", "ok");
+    try{ await setDoc(doc(db, CUST_COL, docKey), obj, { merge: true }); }catch(e){}
   }
 
+  showToast(isEdit ? "Customer Updated" : "Customer Saved", "ok");
   resetCustForm();
 });
 
@@ -657,13 +789,11 @@ $("custListBody").addEventListener("click", async e => {
     const c = customers[idx];
     if(!c) return;
     editingCustIndex = idx;
-    editingCustDocId = c.id || "";
-    $("custFormTitle").textContent = "Edit Customer Profile";
+    $("custFormTitle").textContent = "Edit Customer";
     $("custName").value = c.name || "";
     $("custPhone").value = c.phone || "";
     $("btnSaveCust").textContent = "Update Customer";
     $("btnCancelCustEdit").classList.remove("hide");
-    $("custName").focus();
     return;
   }
 
@@ -672,24 +802,28 @@ $("custListBody").addEventListener("click", async e => {
     const idx = Number(delBtn.getAttribute("data-del-cust"));
     const c = customers[idx];
     if(!c) return;
-    if(!confirm(`Delete customer "${c.name}"?`)) return;
+    if(!confirm(`Delete "${c.name}"?`)) return;
 
     customers.splice(idx, 1);
     if(selectedCustomer === c.name) selectedCustomer = "";
-    localStorage.setItem("sadik_customers_v2", JSON.stringify(customers));
+    localStorage.setItem("sadik_customers_v3", JSON.stringify(customers));
     renderCustomers();
     if(editingCustIndex === idx) resetCustForm();
 
     if(cloudReady && c.id){
       try{ await deleteDoc(doc(db, CUST_COL, c.id)); }catch(err){}
     }
-    showToast("Customer Deleted ✓", "ok");
+    showToast("Customer Deleted", "ok");
   }
 });
 
 /* BILLING */
 $("custSelect").addEventListener("change", e => {
   selectedCustomer = e.target.value;
+});
+
+$("billDate").addEventListener("change", e => {
+  currentBillDate = e.target.value || todayStr();
 });
 
 function computeRow(r){
@@ -702,6 +836,7 @@ function computeRow(r){
 }
 
 function renderBill(){
+  $("billDate").value = currentBillDate;
   let totWt = 0;
   let totAmt = 0;
 
@@ -717,16 +852,16 @@ function renderBill(){
         <td><strong>${calc.chickenWt.toFixed(3)}</strong></td>
         <td><input type="number" step="0.01" min="0" data-i="${i}" data-f="rate" value="${esc(r.rate)}" placeholder="0"></td>
         <td><strong>₹${calc.amount.toFixed(2)}</strong></td>
-        <td>${rows.length > 1 ? `<button type="button" class="btn sm del" data-del-row="${i}">✕</button>` : ""}</td>
+        <td>${rows.length > 1 ? `<button type="button" class="btn sm del" data-del-row="${i}" title="Delete Row">${TRASH_ICON}</button>` : ""}</td>
       </tr>`;
   }).join("");
 
   $("totChicken").textContent = totWt.toFixed(3);
   $("totAmount").textContent = totAmt.toFixed(2);
 
-  if(editingBillId){
+  if(activeDraftBillId){
     $("editingBillBanner").classList.remove("hide");
-    $("editingBillIdText").textContent = editingBillId;
+    $("editingBillNoText").textContent = "RCP-" + activeDraftReceiptNo;
   }else{
     $("editingBillBanner").classList.add("hide");
   }
@@ -740,7 +875,6 @@ $("billBody").addEventListener("input", e => {
   if(!rows[i]) return;
   rows[i][f] = inp.value;
 
-  // Update calculated Chicken Wt & Amount live without losing focus
   const tr = inp.closest("tr");
   const calc = computeRow(rows[i]);
   if(tr){
@@ -776,7 +910,9 @@ $("btnAddRow").addEventListener("click", () => {
 });
 
 $("btnClearBill").addEventListener("click", () => {
-  editingBillId = "";
+  activeDraftBillId = "";
+  activeDraftReceiptNo = 0;
+  currentBillDate = todayStr();
   rows = [{ gross: "", boxOnly: "", rate: "" }];
   renderBill();
   showToast("New Bill Ready", "ok");
@@ -785,7 +921,7 @@ $("btnClearBill").addEventListener("click", () => {
 function buildBillObject(){
   const custName = ($("custSelect").value || selectedCustomer || "").trim();
   if(!custName){
-    showToast("Customer സെലക്ട് ചെയ്യുക", "err");
+    showToast("Select a customer", "err");
     return null;
   }
 
@@ -794,19 +930,21 @@ function buildBillObject(){
     .map(r => computeRow(r));
 
   if(!validItems.length){
-    showToast("Chicken & Box Wt നൽകുക", "err");
+    showToast("Enter Chicken & Box Wt", "err");
     return null;
   }
 
-  const existing = editingBillId ? bills.find(b => b.id === editingBillId) : null;
-  const billId = editingBillId || ("CHK-" + Date.now().toString().slice(-6));
-  const dateStr = existing?.date || new Date().toISOString().split("T")[0];
+  const existing = activeDraftBillId ? bills.find(b => b.id === activeDraftBillId) : null;
+  const billId = existing ? existing.id : makeId("bill");
+  const receiptNo = existing ? Number(existing.receiptNo) : nextReceiptNo();
+  const dateStr = $("billDate").value || existing?.date || todayStr();
   const createdAt = existing?.createdAt || Date.now();
   const totalChicken = validItems.reduce((s, x) => s + x.chickenWt, 0);
   const totalAmount = validItems.reduce((s, x) => s + x.amount, 0);
 
   return {
     id: billId,
+    receiptNo,
     customer: custName,
     date: dateStr,
     createdAt,
@@ -820,11 +958,11 @@ function fillAndPrintReceipt(bill){
   $("pShopName").textContent = shopInfo.name || "CHICKEN SHOP";
   $("pShopAddress").textContent = shopInfo.address || "";
   const metaParts = [];
-  if(shopInfo.phone) metaParts.push("Ph: " + shopInfo.phone);
-  if(shopInfo.gst) metaParts.push("GST/Lic: " + shopInfo.gst);
+  if(shopInfo.phone) metaParts.push("Phone: " + shopInfo.phone);
+  if(shopInfo.gst) metaParts.push("GST / Lic: " + shopInfo.gst);
   $("pShopMeta").textContent = metaParts.join(" | ");
 
-  $("pBillId").textContent = bill.id;
+  $("pReceiptNo").textContent = "RCP-" + bill.receiptNo;
   $("pDate").textContent = bill.date;
   $("pCustName").textContent = bill.customer;
 
@@ -843,41 +981,79 @@ function fillAndPrintReceipt(bill){
   window.print();
 }
 
-async function persistBill(shouldPrint){
+async function saveBillInternal(shouldPrint){
   const bill = buildBillObject();
   if(!bill) return;
 
   const idx = bills.findIndex(b => b.id === bill.id);
-  if(idx >= 0) bills[idx] = bill; else bills.unshift(bill);
-  bills.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  if(idx >= 0) bills[idx] = bill; else bills.push(bill);
+  ensureReceiptNumbers();
 
-  localStorage.setItem("sadik_bills_v2", JSON.stringify(bills));
+  localStorage.setItem("sadik_bills_v3", JSON.stringify(bills));
+  renderDashboard();
   renderReport();
 
   if(cloudReady){
-    try{
-      await setDoc(doc(db, BILL_COL, bill.id), bill, { merge: true });
-      showToast(editingBillId ? "Bill Updated & Saved ✓" : "Bill Saved to Firebase ✓", "ok");
-    }catch(e){
-      showToast("Bill Saved Locally ✓", "ok");
-    }
-  }else{
-    showToast("Bill Saved Locally ✓", "ok");
+    try{ await setDoc(doc(db, BILL_COL, bill.id), bill, { merge: true }); }catch(e){}
   }
 
-  editingBillId = "";
-  renderBill();
-
   if(shouldPrint){
+    // Keep same bill ID so printing after saving does not create a duplicate bill
+    activeDraftBillId = bill.id;
+    activeDraftReceiptNo = bill.receiptNo;
+    renderBill();
+    showToast("Saved & Printing RCP-" + bill.receiptNo, "ok");
     fillAndPrintReceipt(bill);
+  }else{
+    activeDraftBillId = bill.id;
+    activeDraftReceiptNo = bill.receiptNo;
+    renderBill();
+    showToast("Saved RCP-" + bill.receiptNo, "ok");
   }
 }
 
-$("btnSavePrint").addEventListener("click", () => persistBill(true));
-$("btnSaveOnly").addEventListener("click", () => persistBill(false));
+$("btnSavePrint").addEventListener("click", () => saveBillInternal(true));
+$("btnSaveOnly").addEventListener("click", () => saveBillInternal(false));
+
+/* VIEW MODAL */
+function openViewModal(bill){
+  modalBillObj = bill;
+  $("vReceiptTitle").textContent = "Receipt RCP-" + bill.receiptNo;
+  $("vMeta").textContent = `Customer: ${bill.customer} | Date: ${bill.date}`;
+  $("vBody").innerHTML = (bill.items || []).map(it => `
+    <tr>
+      <td>${Number(it.gross).toFixed(3)}</td>
+      <td>${Number(it.boxOnly).toFixed(3)}</td>
+      <td><strong>${Number(it.chickenWt).toFixed(3)}</strong></td>
+      <td>₹${Number(it.rate).toFixed(2)}</td>
+      <td><strong>₹${Number(it.amount).toFixed(2)}</strong></td>
+    </tr>`).join("");
+  $("vTotWt").textContent = Number(bill.totalChicken || 0).toFixed(3);
+  $("vTotAmt").textContent = Number(bill.totalAmount || 0).toFixed(2);
+  $("viewModal").classList.remove("hide");
+}
+
+function closeViewModal(){
+  $("viewModal").classList.add("hide");
+  modalBillObj = null;
+}
+
+$("btnCloseModal").addEventListener("click", closeViewModal);
+$("btnModalCloseBottom").addEventListener("click", closeViewModal);
+$("viewModal").addEventListener("click", e => {
+  if(e.target === $("viewModal")) closeViewModal();
+});
+$("btnModalPrint").addEventListener("click", () => {
+  if(modalBillObj){
+    const target = modalBillObj;
+    closeViewModal();
+    fillAndPrintReceipt(target);
+  }
+});
 
 /* REPORT */
 function renderReport(){
+  ensureReceiptNumbers();
   const custFilter = $("repCustFilter").value;
   const dateFilter = $("repDateFilter").value;
 
@@ -899,8 +1075,8 @@ function renderReport(){
       <div class="bill-card">
         <div class="bill-head">
           <div>
-            <div style="font-size:15px;font-weight:800">${esc(b.customer)}</div>
-            <div style="font-size:12px;color:#475569">${esc(b.id)} • ${esc(b.date)}</div>
+            <div style="font-size:15px;font-weight:800">RCP-${esc(b.receiptNo)} • ${esc(b.customer)}</div>
+            <div style="font-size:12px;color:#475569">Date: ${esc(b.date)}</div>
           </div>
           <div style="text-align:right">
             <div style="font-size:16px;font-weight:800;color:#15803d">₹${Number(b.totalAmount || 0).toFixed(2)}</div>
@@ -908,23 +1084,23 @@ function renderReport(){
           </div>
         </div>
         <div class="bill-actions">
-          <button type="button" class="btn sm blue" data-print-bill="${esc(b.id)}">Receipt / Print</button>
+          <button type="button" class="btn sm view" data-view-bill="${esc(b.id)}">View</button>
           <button type="button" class="btn sm edit" data-edit-bill="${esc(b.id)}">Edit</button>
-          <button type="button" class="btn sm del" data-del-bill="${esc(b.id)}">Delete</button>
+          <button type="button" class="btn sm del" data-del-bill="${esc(b.id)}" title="Delete">${TRASH_ICON}</button>
         </div>
       </div>`).join("")
-    : '<p style="text-align:center;color:#64748b">No saved receipts found</p>';
+    : '<p style="text-align:center;color:#64748b">No receipts found</p>';
 }
 
 $("repCustFilter").addEventListener("change", renderReport);
 $("repDateFilter").addEventListener("change", renderReport);
 
 $("reportList").addEventListener("click", async e => {
-  const printBtn = e.target.closest("[data-print-bill]");
-  if(printBtn){
-    const id = printBtn.getAttribute("data-print-bill");
+  const viewBtn = e.target.closest("[data-view-bill]");
+  if(viewBtn){
+    const id = viewBtn.getAttribute("data-view-bill");
     const bill = bills.find(x => x.id === id);
-    if(bill) fillAndPrintReceipt(bill);
+    if(bill) openViewModal(bill);
     return;
   }
 
@@ -934,7 +1110,9 @@ $("reportList").addEventListener("click", async e => {
     const bill = bills.find(x => x.id === id);
     if(!bill) return;
 
-    editingBillId = bill.id;
+    activeDraftBillId = bill.id;
+    activeDraftReceiptNo = bill.receiptNo;
+    currentBillDate = bill.date || todayStr();
     selectedCustomer = bill.customer;
     renderCustomerSelect();
     $("custSelect").value = bill.customer;
@@ -949,28 +1127,31 @@ $("reportList").addEventListener("click", async e => {
 
     switchTab("bill");
     renderBill();
-    showToast("Bill Loaded for Edit ✓", "ok");
+    showToast("Editing RCP-" + bill.receiptNo, "ok");
     return;
   }
 
   const delBtn = e.target.closest("[data-del-bill]");
   if(delBtn){
     const id = delBtn.getAttribute("data-del-bill");
-    if(!confirm("Delete this bill receipt?")) return;
+    if(!confirm("Delete this receipt?")) return;
 
     bills = bills.filter(x => x.id !== id);
-    localStorage.setItem("sadik_bills_v2", JSON.stringify(bills));
+    ensureReceiptNumbers();
+    localStorage.setItem("sadik_bills_v3", JSON.stringify(bills));
+    renderDashboard();
     renderReport();
 
     if(cloudReady){
       try{ await deleteDoc(doc(db, BILL_COL, id)); }catch(err){}
     }
-    if(editingBillId === id){
-      editingBillId = "";
+    if(activeDraftBillId === id){
+      activeDraftBillId = "";
+      activeDraftReceiptNo = 0;
       rows = [{ gross: "", boxOnly: "", rate: "" }];
       renderBill();
     }
-    showToast("Bill Deleted ✓", "ok");
+    showToast("Receipt Deleted", "ok");
   }
 });
 
@@ -979,7 +1160,10 @@ $("btnTabCust").addEventListener("click", () => switchTab("cust"));
 $("btnTabBill").addEventListener("click", () => switchTab("bill"));
 $("btnTabReport").addEventListener("click", () => switchTab("report"));
 
+ensureReceiptNumbers();
+$("dashDate").value = todayStr();
 fillShopInputs();
+renderDashboard();
 renderCustomers();
 renderBill();
 renderReport();
