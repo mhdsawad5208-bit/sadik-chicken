@@ -1,431 +1,594 @@
-
-<!DOCTYPE html>
-<html lang="en">
+ <!DOCTYPE html>
+<html lang="ml">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Chicken Shop Billing</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Chicken Bill</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial;background:#eef2f7;color:#263238}
-header{background:linear-gradient(120deg,#e53935,#ff7043);color:white;text-align:center;padding:25px}
-header h1{margin:0;font-size:30px}
-.container{max-width:1100px;margin:20px auto;padding:12px}
-.card{background:white;padding:20px;border-radius:14px;margin-bottom:18px;box-shadow:0 4px 15px #00000012}
-h3{color:#e53935;border-bottom:2px solid #ffe0db;padding-bottom:10px}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-label{display:block;font-weight:bold;font-size:13px;margin-bottom:6px}
-input,select{width:100%;padding:12px;border:1px solid #ccd3dd;border-radius:8px;font-size:15px;background:#fff}
-button{padding:11px 16px;border:0;border-radius:8px;font-weight:bold;cursor:pointer;margin:4px}
-.red{background:#e53935;color:white}
-.green{background:#159957;color:white}
-.blue{background:#2463a8;color:white}
-.orange{background:#ff9800;color:white}
-.gray{background:#64748b;color:white}
-.delete{background:#ffebee;color:#c62828}
-table{width:100%;border-collapse:collapse;margin-top:15px;min-width:700px}
-th{background:#e53935;color:white;padding:12px}
-td{padding:9px;border-bottom:1px solid #eee;text-align:center}
-td input{padding:9px;min-width:75px}
-.tablewrap{overflow-x:auto}
-.summary{max-width:400px;margin:20px 0 0 auto}
-.summary div{display:flex;justify-content:space-between;padding:12px;border-bottom:1px solid #eee}
-.total{background:#e53935;color:white;font-size:20px;font-weight:bold;border-radius:8px}
-.big{font-size:24px;font-weight:bold;color:#159957}
-.actions{margin:15px 0}
-.customerbox{background:#fff5f2;padding:15px;border-radius:10px}
-.small{color:#777;font-size:12px}
-#receipt{display:none}
-@media(max-width:650px){
- .grid{grid-template-columns:1fr 1fr}
- header h1{font-size:23px}
- .card{padding:13px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+  margin:0;
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;
+  background:#f1f5f9;
+  color:#0f172a;
 }
+
+/* Top 2-Tab Navigation Only */
+.top-tabs{
+  position:sticky;
+  top:0;
+  z-index:100;
+  display:flex;
+  background:#0f172a;
+  padding:8px;
+  gap:8px;
+  box-shadow:0 2px 10px rgba(0,0,0,.15);
+}
+.tab-btn{
+  flex:1;
+  padding:14px 10px;
+  border:0;
+  border-radius:10px;
+  font-size:16px;
+  font-weight:700;
+  cursor:pointer;
+  background:#1e293b;
+  color:#cbd5e1;
+  transition:.15s;
+}
+.tab-btn.active{
+  background:#16a34a;
+  color:#fff;
+}
+
+.wrap{
+  max-width:720px;
+  margin:0 auto;
+  padding:12px 10px 30px;
+}
+
+.card{
+  background:#fff;
+  border-radius:14px;
+  padding:14px;
+  margin-bottom:12px;
+  box-shadow:0 2px 8px rgba(15,23,42,.06);
+}
+
+label{
+  display:block;
+  font-size:13px;
+  font-weight:700;
+  color:#334155;
+  margin-bottom:5px;
+}
+input,select{
+  width:100%;
+  padding:12px;
+  border:1.5px solid #cbd5e1;
+  border-radius:10px;
+  font-size:16px;
+  background:#fff;
+  color:#0f172a;
+}
+input:focus,select:focus{
+  outline:none;
+  border-color:#16a34a;
+}
+
+.row-2{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  margin-bottom:10px;
+}
+
+.btn{
+  width:100%;
+  padding:14px;
+  border:0;
+  border-radius:10px;
+  font-size:16px;
+  font-weight:700;
+  color:#fff;
+  background:#16a34a;
+  cursor:pointer;
+}
+.btn:active{transform:scale(.99)}
+.btn.blue{background:#2563eb}
+.btn.orange{background:#ea580c}
+.btn.del{
+  width:auto;
+  padding:7px 11px;
+  font-size:13px;
+  background:#fee2e2;
+  color:#dc2626;
+}
+
+/* Quick Party Chips */
+.party-chips{
+  display:flex;
+  gap:8px;
+  overflow-x:auto;
+  padding-bottom:6px;
+  margin-bottom:10px;
+}
+.chip{
+  flex:0 0 auto;
+  padding:9px 16px;
+  border-radius:999px;
+  border:1.5px solid #2563eb;
+  background:#fff;
+  color:#2563eb;
+  font-weight:700;
+  font-size:14px;
+  cursor:pointer;
+}
+.chip.active{
+  background:#2563eb;
+  color:#fff;
+}
+
+/* 4-Column Bill Table */
+.tablewrap{
+  overflow-x:auto;
+  margin-top:8px;
+  border:1px solid #e2e8f0;
+  border-radius:10px;
+}
+table{
+  width:100%;
+  border-collapse:collapse;
+  min-width:460px;
+}
+th{
+  background:#f1f5f9;
+  color:#1e293b;
+  font-size:12.5px;
+  font-weight:700;
+  padding:10px 6px;
+  text-align:center;
+  border-bottom:1px solid #cbd5e1;
+}
+td{
+  padding:7px 5px;
+  border-bottom:1px solid #f1f5f9;
+  text-align:center;
+  vertical-align:middle;
+}
+td input{
+  padding:10px 7px;
+  font-size:15px;
+  border-radius:8px;
+  text-align:center;
+}
+
+.total-box{
+  margin-top:12px;
+  background:#f0fdf4;
+  border:1.5px solid #86efac;
+  border-radius:12px;
+  padding:12px 14px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+}
+.total-wt{font-size:14px;font-weight:700;color:#166534}
+.total-amt{font-size:21px;font-weight:800;color:#15803d}
+
+.action-row{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+  margin-top:10px;
+}
+
+.hide{display:none!important}
+
+/* Receipt Print View */
+#printReceipt{display:none}
 @media print{
- body{background:white}
- header,.no-print{display:none!important}
- .container{margin:0;padding:0}
- .card{box-shadow:none;padding:5px}
- #receipt{display:block!important}
- #receipt .card{display:block!important}
- #receipt table{min-width:0}
- #receipt th,#receipt td{padding:8px}
+  body{background:#fff}
+  .top-tabs,.no-print{display:none!important}
+  .wrap{padding:0;max-width:100%}
+  .card{box-shadow:none;padding:4px}
+  #printReceipt{display:block!important}
 }
 </style>
 </head>
 <body>
 
-<header>
-<h1>🍗 CHICKEN SHOP BILLING</h1>
-<p>Smart Chicken Weight & Billing System</p>
-</header>
-
-<div class="container">
-
-<div class="card no-print">
-<h3>🏪 Shop Details</h3>
-<div class="grid">
-<div><label>Shop Name</label><input id="shop" value="MY CHICKEN SHOP"></div>
-<div><label>Phone Number</label><input id="phone" placeholder="Shop phone"></div>
-<div><label>Address</label><input id="address" placeholder="Shop address"></div>
-</div>
+<!-- ONLY 2 TABS -->
+<div class="top-tabs no-print">
+  <button type="button" class="tab-btn" id="btnTabCust">1. Customer Add</button>
+  <button type="button" class="tab-btn active" id="btnTabBill">2. Bill</button>
 </div>
 
-<div class="card no-print">
-<h3>👤 Customer Details</h3>
-<div class="customerbox">
-<div class="grid">
-<div>
-<label>Select Customer</label>
-<select id="customer" onchange="selectCustomer()">
-<option value="">New Customer / Walk-in</option>
-</select>
-</div>
-<div><label>Customer Name</label><input id="cname" placeholder="Customer name"></div>
-<div><label>Phone Number</label><input id="cphone" placeholder="Mobile number"></div>
-</div>
-<button class="green" onclick="addCustomer()">+ Add Customer</button>
-</div>
-</div>
+<div class="wrap">
 
-<div class="card no-print">
-<h3>🧾 Bill Details</h3>
-<div class="grid">
-<div><label>Bill Number</label><input id="billno" readonly></div>
-<div><label>Date</label><input id="date" type="date"></div>
-<div>
-<label>Payment Mode</label>
-<select id="mode">
-<option>Cash</option><option>UPI</option><option>Card</option><option>Bank Transfer</option>
-</select>
-</div>
-</div>
-</div>
+  <!-- TAB 1: CUSTOMER ADD -->
+  <section id="tabCust" class="hide no-print">
+    <div class="card">
+      <div class="row-2">
+        <div>
+          <label>Customer Name *</label>
+          <input id="custName" placeholder="പേര് നൽകുക">
+        </div>
+        <div>
+          <label>Box Weight (KG)</label>
+          <input id="custBox" type="number" step="0.001" min="0" value="0" placeholder="0.000">
+        </div>
+      </div>
+      <button type="button" class="btn" id="btnSaveCust">+ Save Customer</button>
+    </div>
 
-<div class="card no-print">
-<h3>⚖️ Chicken Weight & Rate Details</h3>
-<p class="small">Enter chicken weight and box weight separately. Net weight is calculated automatically.</p>
-<div class="tablewrap">
-<table>
-<thead>
-<tr>
-<th>Item</th>
-<th>Chicken Weight (KG)</th>
-<th>Box Weight (KG)</th>
-<th>Net Weight (KG)</th>
-<th>Rate / KG (₹)</th>
-<th>Total (₹)</th>
-<th>Action</th>
-</tr>
-</thead>
-<tbody id="items"></tbody>
-</table>
-</div>
-<button class="red" onclick="addItem()">+ Add Chicken Item</button>
+    <div class="card">
+      <div class="tablewrap">
+        <table style="min-width:100%">
+          <thead>
+            <tr>
+              <th>Customer Name</th>
+              <th>Box Wt (KG)</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="custListBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
 
-<div class="summary">
-<div><span>Total Chicken Weight</span><b id="gross">0.000 KG</b></div>
-<div><span>Total Box Weight</span><b id="box">0.000 KG</b></div>
-<div><span>Net Chicken Weight</span><b id="net">0.000 KG</b></div>
-<div class="total"><span>Grand Total</span><span id="grand">₹0.00</span></div>
-</div>
-</div>
+  <!-- TAB 2: BILL -->
+  <section id="tabBill">
+    <div class="card no-print">
+      <!-- Quick 1, 2, 3 + Saved Customers -->
+      <div class="party-chips" id="partyChips"></div>
 
-<div class="card no-print">
-<h3>💰 Payment Details</h3>
-<div class="grid">
-<div><label>Discount (₹)</label><input id="discount" type="number" min="0" value="0" oninput="calculate()"></div>
-<div><label>Paid Amount (₹)</label><input id="paid" type="number" min="0" value="0" oninput="calculate()"></div>
-<div><label>Remarks</label><input id="remarks" placeholder="Optional remarks"></div>
-</div>
-<div class="summary">
-<div><span>Bill Total</span><b id="billtotal">₹0.00</b></div>
-<div><span>Discount</span><b id="discountshow">₹0.00</b></div>
-<div class="total"><span>Payable</span><b id="payable">₹0.00</b></div>
-<div><span>Paid</span><b id="paidshow">₹0.00</b></div>
-<div><span>Balance</span><b class="big" id="balance">₹0.00</b></div>
-<div><span>Status</span><b id="status">UNPAID</b></div>
-</div>
+      <div class="row-2" style="margin-bottom:0">
+        <div>
+          <label>Select Customer</label>
+          <select id="custSelect">
+            <option value="">-- Select --</option>
+          </select>
+        </div>
+        <div>
+          <label>Box Weight (KG)</label>
+          <input id="boxDeduct" type="number" step="0.001" min="0" value="0">
+        </div>
+      </div>
+    </div>
 
-<div class="actions">
-<button class="green" onclick="saveBill()">💾 Save Bill</button>
-<button class="blue" onclick="printBill()">🖨️ Print / PDF</button>
-<button class="orange" onclick="newBill()">+ New Bill</button>
-</div>
-</div>
+    <div class="card no-print">
+      <!-- 4 COLUMNS ONLY -->
+      <div class="tablewrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Party Name</th>
+              <th>Chicken &amp; Box Wt</th>
+              <th>Rate (₹)</th>
+              <th>Chicken Wt Only</th>
+            </tr>
+          </thead>
+          <tbody id="billBody"></tbody>
+        </table>
+      </div>
 
-<div class="card no-print">
-<h3>📋 Customer List</h3>
-<div class="tablewrap">
-<table>
-<thead><tr><th>Name</th><th>Phone</th><th>Action</th></tr></thead>
-<tbody id="customerList"></tbody>
-</table>
-</div>
-</div>
+      <div class="total-box">
+        <div class="total-wt">Chicken: <span id="totChicken">0.000</span> KG</div>
+        <div class="total-amt">₹<span id="totAmount">0.00</span></div>
+      </div>
 
-<div class="card no-print">
-<h3>📚 Previous Bills</h3>
-<input id="search" placeholder="Search customer or bill number..." oninput="showBills()">
-<div class="tablewrap">
-<table>
-<thead><tr><th>Bill No</th><th>Customer</th><th>Date</th><th>Total</th><th>Action</th></tr></thead>
-<tbody id="history"></tbody>
-</table>
-</div>
-</div>
+      <div class="action-row">
+        <button type="button" class="btn blue" id="btnAddRow">+ Add Row</button>
+        <button type="button" class="btn" id="btnPrintSave">Save &amp; Print</button>
+      </div>
+      <button type="button" class="btn orange" id="btnClearBill" style="margin-top:8px">New / Clear Bill</button>
+    </div>
 
-<div id="receipt">
-<div class="card">
-<center>
-<h1 id="rshop">MY CHICKEN SHOP</h1>
-<p id="raddress"></p>
-<p id="rphone"></p>
-<h2>CHICKEN BILL / RECEIPT</h2>
-</center>
-<hr>
-<p>Bill No: <b id="rbill"></b>
-<span style="float:right">Date: <b id="rdate"></b></span></p>
-<p>Customer: <b id="rcustomer"></b></p>
-<p>Phone: <b id="rcphone"></b></p>
-<table>
-<thead>
-<tr>
-<th>Item</th><th>Chicken KG</th><th>Box KG</th>
-<th>Net KG</th><th>Rate</th><th>Amount</th>
-</tr>
-</thead>
-<tbody id="ritems"></tbody>
-</table>
-<div class="summary">
-<div><span>Chicken Weight</span><b id="rgross"></b></div>
-<div><span>Box Weight</span><b id="rbox"></b></div>
-<div><span>Net Weight</span><b id="rnet"></b></div>
-<div><span>Subtotal</span><b id="rsubtotal"></b></div>
-<div><span>Discount</span><b id="rdiscount"></b></div>
-<div class="total"><span>Grand Total</span><b id="rtotal"></b></div>
-<div><span>Paid Amount</span><b id="rpaid"></b></div>
-<div><span>Balance</span><b id="rbalance"></b></div>
-<div><span>Payment Status</span><b id="rstatus"></b></div>
-</div>
-<p>Payment Mode: <b id="rmode"></b></p>
-<p>Remarks: <span id="rremarks"></span></p>
-<hr>
-<center>
-<h3>Thank You! Visit Again ❤️</h3>
-<p>Fresh Chicken, Best Quality</p>
-</center>
-</div>
-</div>
+    <!-- PRINT RECEIPT -->
+    <div id="printReceipt">
+      <div class="card">
+        <h2 style="text-align:center;margin:0 0 6px">CHICKEN RECEIPT</h2>
+        <p style="text-align:center;margin:0 0 10px;font-size:13px" id="rMeta"></p>
+        <table style="min-width:100%">
+          <thead>
+            <tr>
+              <th>Party Name</th>
+              <th>Chicken &amp; Box</th>
+              <th>Rate</th>
+              <th>Chicken Only</th>
+            </tr>
+          </thead>
+          <tbody id="rBody"></tbody>
+        </table>
+        <div style="margin-top:12px;display:flex;justify-content:space-between;font-size:16px;font-weight:700">
+          <span>Chicken Wt: <span id="rTotWt"></span> KG</span>
+          <span>Total: ₹<span id="rTotAmt"></span></span>
+        </div>
+      </div>
+    </div>
+  </section>
 
 </div>
 
-<script>
-let customers=JSON.parse(localStorage.getItem("ch_customers")||"[]");
-let bills=JSON.parse(localStorage.getItem("ch_bills")||"[]");
-let editing=false;
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {
+  getFirestore,
+  collection,
+  doc,
+  setDoc,
+  deleteDoc,
+  getDocs
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-function money(n){return "₹"+Number(n||0).toFixed(2)}
-function kg(n){return Number(n||0).toFixed(3)+" KG"}
-function today(){
-let d=new Date();
-return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
-}
-function nextNo(){return "CHK-"+Date.now().toString().slice(-9)}
-
-function addItem(name="",chicken=0,box=0,rate=0){
-let tr=document.createElement("tr");
-tr.innerHTML=`
-<td><input class="itemname" placeholder="Chicken" value="${name}"></td>
-<td><input class="chicken" type="number" min="0" step="0.001" value="${chicken}"></td>
-<td><input class="boxweight" type="number" min="0" step="0.001" value="${box}"></td>
-<td class="netweight">0.000</td>
-<td><input class="rate" type="number" min="0" step="0.01" value="${rate}"></td>
-<td class="amount">0.00</td>
-<td><button class="delete" onclick="this.closest('tr').remove();calculate()">✖</button></td>`;
-$("items").appendChild(tr);
-tr.querySelectorAll("input").forEach(i=>i.addEventListener("input",calculate));
-calculate();
-}
-function $(id){return document.getElementById(id)}
-
-function calculate(){
-let gross=0,boxes=0,net=0,total=0;
-document.querySelectorAll("#items tr").forEach(tr=>{
-let g=Math.max(0,+tr.querySelector(".chicken").value||0);
-let b=Math.max(0,+tr.querySelector(".boxweight").value||0);
-let r=Math.max(0,+tr.querySelector(".rate").value||0);
-let n=Math.max(0,g-b);
-let amount=n*r;
-tr.querySelector(".netweight").textContent=n.toFixed(3);
-tr.querySelector(".amount").textContent=amount.toFixed(2);
-gross+=g;boxes+=b;net+=n;total+=amount;
-});
-let discount=Math.max(0,+$("discount").value||0);
-let payable=Math.max(0,total-discount);
-let paid=Math.max(0,+$("paid").value||0);
-let balance=payable-paid;
-$("gross").textContent=kg(gross);
-$("box").textContent=kg(boxes);
-$("net").textContent=kg(net);
-$("grand").textContent=money(total);
-$("billtotal").textContent=money(total);
-$("discountshow").textContent=money(discount);
-$("payable").textContent=money(payable);
-$("paidshow").textContent=money(paid);
-$("balance").textContent=money(balance);
-$("status").textContent=balance<=0?"PAID":paid>0?"PARTIAL":"UNPAID";
-return {gross,boxes,net,total,discount,payable,paid,balance};
-}
-
-function addCustomer(){
-let name=$("cname").value.trim(),phone=$("cphone").value.trim();
-if(!name){alert("Enter customer name");return}
-let c={name,phone};
-let old=customers.findIndex(x=>x.phone===phone && phone);
-if(old>=0)customers[old]=c;else customers.push(c);
-localStorage.setItem("ch_customers",JSON.stringify(customers));
-updateCustomers();
-alert("Customer saved!");
-}
-function updateCustomers(){
-$("customer").innerHTML='<option value="">New Customer / Walk-in</option>';
-customers.forEach((c,i)=>{
-let o=document.createElement("option");
-o.value=i;o.textContent=c.name+" "+c.phone;
-$("customer").appendChild(o);
-});
-$("customerList").innerHTML="";
-customers.forEach((c,i)=>{
-let tr=document.createElement("tr");
-[c.name,c.phone].forEach(v=>{
-let td=document.createElement("td");td.textContent=v;tr.appendChild(td);
-});
-let td=document.createElement("td");
-let btn=document.createElement("button");btn.className="delete";btn.textContent="Delete";
-btn.onclick=()=>{
-if(confirm("Delete customer?")){
-customers.splice(i,1);
-localStorage.setItem("ch_customers",JSON.stringify(customers));
-updateCustomers();
-}
+const firebaseConfig = {
+  apiKey: "AIzaSyBm4zhg9SSN_1fuYIvE_WTHJtPjAqDZqog",
+  authDomain: "sadik-17ba2.firebaseapp.com",
+  projectId: "sadik-17ba2",
+  storageBucket: "sadik-17ba2.firebasestorage.app",
+  messagingSenderId: "98072199651",
+  appId: "1:98072199651:web:a5cc4d401ce6c1dd07a0d6",
+  measurementId: "G-V28JH5BY8V"
 };
-td.appendChild(btn);tr.appendChild(td);$("customerList").appendChild(tr);
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const CUST_COL = "chicken_customers";
+const BILL_COL = "chicken_bills";
+
+let customers = JSON.parse(localStorage.getItem("sadik_ch_customers") || "[]");
+let selectedParty = "1";
+let rows = [{ party: "1", gross: "", rate: "" }];
+let cloudReady = false;
+
+const $ = id => document.getElementById(id);
+
+function esc(v){
+  return String(v ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+}
+
+function docId(prefix, val){
+  const clean = String(val || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "_");
+  return (clean || (prefix + "_" + Date.now())).slice(0, 80);
+}
+
+async function initCloud(){
+  try{
+    await signInAnonymously(auth);
+    cloudReady = true;
+    const snap = await getDocs(collection(db, CUST_COL));
+    const list = [];
+    snap.forEach(d => list.push(d.data()));
+    if(list.length){
+      customers = list;
+      localStorage.setItem("sadik_ch_customers", JSON.stringify(customers));
+      renderCustomers();
+    }
+  }catch(e){
+    cloudReady = false;
+  }
+}
+
+function switchTab(tab){
+  const isCust = tab === "cust";
+  $("tabCust").classList.toggle("hide", !isCust);
+  $("tabBill").classList.toggle("hide", isCust);
+  $("btnTabCust").classList.toggle("active", isCust);
+  $("btnTabBill").classList.toggle("active", !isCust);
+}
+
+function renderCustomers(){
+  $("custListBody").innerHTML = customers.length
+    ? customers.map((c, i) => `
+      <tr>
+        <td><strong>${esc(c.name)}</strong></td>
+        <td>${Number(c.box || 0).toFixed(3)}</td>
+        <td><button type="button" class="btn del" data-del="${i}">Delete</button></td>
+      </tr>`).join("")
+    : '<tr><td colspan="3">No customers</td></tr>';
+
+  const quick = ["1", "2", "3", ...customers.map(c => c.name)];
+  const unique = [...new Set(quick)];
+  $("partyChips").innerHTML = unique.map(name => `
+    <button type="button" class="chip ${name === selectedParty ? "active" : ""}" data-party="${esc(name)}">${esc(name)}</button>
+  `).join("");
+
+  $("custSelect").innerHTML = '<option value="">-- Select --</option>' +
+    ["1", "2", "3", ...customers.map(c => c.name)].map(name =>
+      `<option value="${esc(name)}" ${name === selectedParty ? "selected" : ""}>${esc(name)}</option>`
+    ).join("");
+}
+
+function selectParty(name){
+  selectedParty = name;
+  const found = customers.find(c => c.name === name);
+  if(found) $("boxDeduct").value = found.box || 0;
+
+  if(!rows.length){
+    rows.push({ party: name, gross: "", rate: "" });
+  } else {
+    const last = rows[rows.length - 1];
+    if(!last.gross){
+      last.party = name;
+    } else {
+      rows.push({ party: name, gross: "", rate: last.rate || "" });
+    }
+  }
+  renderCustomers();
+  renderBill();
+}
+
+function renderBill(){
+  const boxWt = Math.max(0, parseFloat($("boxDeduct").value) || 0);
+  let totWt = 0;
+  let totAmt = 0;
+
+  $("billBody").innerHTML = rows.map((r, i) => {
+    const gross = parseFloat(r.gross);
+    const rate = Math.max(0, parseFloat(r.rate) || 0);
+    const hasGross = r.gross !== "" && !isNaN(gross);
+    const chickenOnly = hasGross ? Math.max(0, gross - boxWt) : 0;
+    const amt = chickenOnly * rate;
+
+    if(hasGross) totWt += chickenOnly;
+    totAmt += amt;
+
+    return `
+      <tr>
+        <td><input type="text" data-i="${i}" data-f="party" value="${esc(r.party)}" placeholder="Party"></td>
+        <td><input type="number" step="0.001" min="0" data-i="${i}" data-f="gross" value="${esc(r.gross)}" placeholder="0.000"></td>
+        <td><input type="number" step="0.01" min="0" data-i="${i}" data-f="rate" value="${esc(r.rate)}" placeholder="0"></td>
+        <td>
+          <strong>${hasGross ? chickenOnly.toFixed(3) : "0.000"}</strong>
+          <div style="font-size:12px;color:#15803d;font-weight:700">₹${amt.toFixed(2)}</div>
+        </td>
+      </tr>`;
+  }).join("");
+
+  $("totChicken").textContent = totWt.toFixed(3);
+  $("totAmount").textContent = totAmt.toFixed(2);
+}
+
+// Events
+$("btnTabCust").addEventListener("click", () => switchTab("cust"));
+$("btnTabBill").addEventListener("click", () => switchTab("bill"));
+
+$("btnSaveCust").addEventListener("click", async () => {
+  const name = $("custName").value.trim();
+  const box = Math.max(0, parseFloat($("custBox").value) || 0);
+  if(!name){ alert("Enter customer name"); return; }
+
+  const obj = { name, box };
+  const idx = customers.findIndex(c => c.name.toLowerCase() === name.toLowerCase());
+  if(idx >= 0) customers[idx] = obj; else customers.push(obj);
+
+  localStorage.setItem("sadik_ch_customers", JSON.stringify(customers));
+  if(cloudReady){
+    try{ await setDoc(doc(db, CUST_COL, docId("cust", name)), obj, { merge: true }); }catch(e){}
+  }
+
+  $("custName").value = "";
+  $("custBox").value = "0";
+  selectedParty = name;
+  $("boxDeduct").value = box;
+  renderCustomers();
+  switchTab("bill");
+  selectParty(name);
 });
-}
-function selectCustomer(){
-let i=$("customer").value;
-if(i==="")return;
-$("cname").value=customers[i].name;
-$("cphone").value=customers[i].phone;
-}
-function getData(){
-let c=calculate();
-return {
-id:$("billno").value,date:$("date").value,
-shop:$("shop").value,address:$("address").value,phone:$("phone").value,
-customer:$("cname").value,cphone:$("cphone").value,
-items:[...document.querySelectorAll("#items tr")].map(tr=>({
-name:tr.querySelector(".itemname").value,
-chicken:+tr.querySelector(".chicken").value||0,
-box:+tr.querySelector(".boxweight").value||0,
-rate:+tr.querySelector(".rate").value||0
-})),
-...c,mode:$("mode").value,remarks:$("remarks").value
-};
-}
-function saveBill(){
-let b=getData();
-if(!b.customer.trim()){alert("Enter customer name");return}
-if(!b.items.length||!b.items.some(i=>i.name.trim()&&i.chicken>0)){
-alert("Add chicken item and weight");return}
-if(b.items.some(i=>i.box>i.chicken)){
-alert("Box weight cannot exceed chicken weight");return}
-if(b.paid>b.payable){alert("Paid amount cannot exceed payable amount");return}
-let index=bills.findIndex(x=>x.id===b.id);
-if(index>=0)bills[index]=b;else bills.unshift(b);
-try{localStorage.setItem("ch_bills",JSON.stringify(bills));}
-catch(e){alert("Storage full. Cannot save bill.");return}
-editing=true;showBills();alert("Bill saved successfully!");
-}
-function receipt(b){
-$("rshop").textContent=b.shop;
-$("raddress").textContent=b.address;
-$("rphone").textContent=b.phone;
-$("rbill").textContent=b.id;
-$("rdate").textContent=b.date;
-$("rcustomer").textContent=b.customer;
-$("rcphone").textContent=b.cphone;
-$("ritems").innerHTML="";
-b.items.forEach(i=>{
-let tr=document.createElement("tr");
-let vals=[i.name,i.chicken.toFixed(3),i.box.toFixed(3),
-Math.max(0,i.chicken-i.box).toFixed(3),money(i.rate),
-money(Math.max(0,i.chicken-i.box)*i.rate)];
-vals.forEach(v=>{let td=document.createElement("td");td.textContent=v;tr.appendChild(td)});
-$("ritems").appendChild(tr);
+
+$("custListBody").addEventListener("click", async e => {
+  const btn = e.target.closest("[data-del]");
+  if(!btn) return;
+  const idx = Number(btn.getAttribute("data-del"));
+  const removed = customers[idx];
+  if(!removed) return;
+  customers.splice(idx, 1);
+  localStorage.setItem("sadik_ch_customers", JSON.stringify(customers));
+  if(cloudReady){
+    try{ await deleteDoc(doc(db, CUST_COL, docId("cust", removed.name))); }catch(e){}
+  }
+  renderCustomers();
 });
-$("rgross").textContent=kg(b.gross);
-$("rbox").textContent=kg(b.boxes);
-$("rnet").textContent=kg(b.net);
-$("rsubtotal").textContent=money(b.total);
-$("rdiscount").textContent=money(b.discount);
-$("rtotal").textContent=money(b.payable);
-$("rpaid").textContent=money(b.paid);
-$("rbalance").textContent=money(b.balance);
-$("rstatus").textContent=b.balance<=0?"PAID":b.paid>0?"PARTIAL":"UNPAID";
-$("rmode").textContent=b.mode;
-$("rremarks").textContent=b.remarks;
-}
-function printBill(){
-let b=getData();
-if(!b.customer.trim()){alert("Enter customer name");return}
-receipt(b);window.print();
-}
-function loadBill(id){
-let b=bills.find(x=>x.id===id);if(!b)return;
-$("billno").value=b.id;$("date").value=b.date;
-$("shop").value=b.shop;$("address").value=b.address;$("phone").value=b.phone;
-$("cname").value=b.customer;$("cphone").value=b.cphone;
-$("discount").value=b.discount;$("paid").value=b.paid;
-$("mode").value=b.mode;$("remarks").value=b.remarks;
-$("items").innerHTML="";
-b.items.forEach(i=>addItem(i.name,i.chicken,i.box,i.rate));
-editing=true;window.scrollTo({top:0,behavior:"smooth"});
-}
-function deleteBill(id){
-if(!confirm("Delete this bill?"))return;
-bills=bills.filter(b=>b.id!==id);
-localStorage.setItem("ch_bills",JSON.stringify(bills));showBills();
-}
-function showBills(){
-$("history").innerHTML="";
-let q=$("search").value.toLowerCase();
-bills.filter(b=>b.id.toLowerCase().includes(q)||b.customer.toLowerCase().includes(q)).forEach(b=>{
-let tr=document.createElement("tr");
-[b.id,b.customer,b.date,money(b.payable)].forEach(v=>{
-let td=document.createElement("td");td.textContent=v;tr.appendChild(td);
+
+$("partyChips").addEventListener("click", e => {
+  const btn = e.target.closest("[data-party]");
+  if(!btn) return;
+  selectParty(btn.getAttribute("data-party"));
 });
-let td=document.createElement("td");
-let edit=document.createElement("button");edit.className="blue";edit.textContent="Edit";
-edit.onclick=()=>loadBill(b.id);
-let pr=document.createElement("button");pr.className="green";pr.textContent="Print";
-pr.onclick=()=>{receipt(b);window.print()};
-let del=document.createElement("button");del.className="delete";del.textContent="Delete";
-del.onclick=()=>deleteBill(b.id);
-td.append(edit,pr,del);tr.appendChild(td);$("history").appendChild(tr);
+
+$("custSelect").addEventListener("change", e => {
+  if(!e.target.value) return;
+  selectParty(e.target.value);
 });
-}
-function newBill(){
-$("billno").value=nextNo();$("date").value=today();
-$("cname").value="";$("cphone").value="";$("customer").value="";
-$("discount").value=0;$("paid").value=0;$("remarks").value="";
-$("mode").value="Cash";$("items").innerHTML="";
-addItem("Chicken",0,0,0);editing=false;
-}
-newBill();
-updateCustomers();
-showBills();
+
+$("boxDeduct").addEventListener("input", renderBill);
+
+$("billBody").addEventListener("input", e => {
+  const inp = e.target.closest("[data-i]");
+  if(!inp) return;
+  const i = Number(inp.getAttribute("data-i"));
+  const f = inp.getAttribute("data-f");
+  if(!rows[i]) return;
+  rows[i][f] = inp.value;
+  if(f === "party") selectedParty = inp.value;
+  renderBill();
+});
+
+$("btnAddRow").addEventListener("click", () => {
+  const prevRate = rows.length ? rows[rows.length - 1].rate : "";
+  rows.push({ party: selectedParty, gross: "", rate: prevRate });
+  renderBill();
+});
+
+$("btnClearBill").addEventListener("click", () => {
+  rows = [{ party: selectedParty, gross: "", rate: "" }];
+  renderBill();
+});
+
+$("btnPrintSave").addEventListener("click", async () => {
+  const boxWt = Math.max(0, parseFloat($("boxDeduct").value) || 0);
+  const valid = rows
+    .filter(r => r.gross !== "" && !isNaN(parseFloat(r.gross)))
+    .map(r => {
+      const gross = Math.max(0, parseFloat(r.gross) || 0);
+      const rate = Math.max(0, parseFloat(r.rate) || 0);
+      const chickenOnly = Math.max(0, gross - boxWt);
+      return {
+        party: r.party.trim() || selectedParty || "Walk-in",
+        gross,
+        rate,
+        chickenOnly,
+        amount: chickenOnly * rate
+      };
+    });
+
+  if(!valid.length){
+    alert("Enter Chicken & Box Weight");
+    return;
+  }
+
+  const totWt = valid.reduce((s, x) => s + x.chickenOnly, 0);
+  const totAmt = valid.reduce((s, x) => s + x.amount, 0);
+  const billId = "CHK-" + Date.now().toString().slice(-6);
+  const dateStr = new Date().toISOString().split("T")[0];
+
+  if(cloudReady){
+    try{
+      await setDoc(doc(db, BILL_COL, billId), {
+        id: billId,
+        date: dateStr,
+        boxWt,
+        items: valid,
+        totalChicken: totWt,
+        totalAmount: totAmt
+      });
+    }catch(e){}
+  }
+
+  $("rMeta").textContent = `Bill: ${billId} | Date: ${dateStr} | Box: ${boxWt.toFixed(3)} KG`;
+  $("rBody").innerHTML = valid.map(it => `
+    <tr>
+      <td>${esc(it.party)}</td>
+      <td>${it.gross.toFixed(3)}</td>
+      <td>₹${it.rate.toFixed(2)}</td>
+      <td><b>${it.chickenOnly.toFixed(3)}</b> (₹${it.amount.toFixed(2)})</td>
+    </tr>`).join("");
+  $("rTotWt").textContent = totWt.toFixed(3);
+  $("rTotAmt").textContent = totAmt.toFixed(2);
+  window.print();
+});
+
+renderCustomers();
+renderBill();
+initCloud();
 </script>
 </body>
 </html>
