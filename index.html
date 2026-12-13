@@ -237,7 +237,6 @@ td input{
   align-items:center;
 }
 
-/* Modal for View Receipt */
 .modal-backdrop{
   position:fixed;
   inset:0;
@@ -261,14 +260,104 @@ td input{
 
 .hide{display:none!important}
 
-/* Print View */
+/* Print Layout */
 #printReceipt{display:none}
+.receipt-sheet{
+  color:#000;
+  background:#fff;
+  margin:0 auto;
+}
+.receipt-header{
+  text-align:center;
+  border-bottom:1.5px dashed #000;
+  padding-bottom:8px;
+  margin-bottom:8px;
+}
+.receipt-shop{
+  margin:0 0 3px;
+  font-size:20px;
+  font-weight:800;
+  text-transform:uppercase;
+}
+.receipt-sub{
+  font-size:12.5px;
+  line-height:1.35;
+  white-space:pre-line;
+}
+.receipt-meta{
+  display:flex;
+  justify-content:space-between;
+  font-size:12.5px;
+  font-weight:700;
+  margin-bottom:4px;
+}
+.receipt-cust{
+  font-size:13.5px;
+  font-weight:800;
+  margin-bottom:8px;
+  padding-bottom:6px;
+  border-bottom:1px solid #000;
+}
+.receipt-table{
+  width:100%;
+  min-width:100%!important;
+  border-collapse:collapse;
+}
+.receipt-table th,.receipt-table td{
+  border:1px solid #000;
+  padding:5px 4px;
+  font-size:11.5px;
+  text-align:center;
+  background:#fff;
+  color:#000;
+}
+.receipt-table th{
+  font-weight:800;
+  background:#f1f5f9;
+}
+.receipt-summary{
+  margin-top:10px;
+  padding-top:8px;
+  border-top:1.5px dashed #000;
+  display:flex;
+  justify-content:space-between;
+  font-size:14.5px;
+  font-weight:800;
+}
+.receipt-foot{
+  margin-top:10px;
+  text-align:center;
+  font-size:12px;
+  font-weight:700;
+}
+
 @media print{
-  body{background:#fff}
+  body{background:#fff;margin:0;padding:0}
   .top-tabs,.no-print,#toast,.modal-backdrop{display:none!important}
-  .wrap{padding:0;max-width:100%}
-  .card{box-shadow:none;padding:6px;margin:0}
+  .wrap{padding:0;margin:0;max-width:100%}
   #printReceipt{display:block!important}
+
+  body.print-thermal .receipt-sheet{
+    width:76mm;
+    max-width:76mm;
+    padding:2mm;
+  }
+  body.print-thermal .receipt-shop{font-size:16px}
+  body.print-thermal .receipt-sub,
+  body.print-thermal .receipt-meta,
+  body.print-thermal .receipt-cust{font-size:11px}
+  body.print-thermal .receipt-table th,
+  body.print-thermal .receipt-table td{
+    padding:4px 2px;
+    font-size:10px;
+  }
+  body.print-thermal .receipt-summary{font-size:12.5px}
+
+  body.print-a4 .receipt-sheet{
+    width:100%;
+    max-width:190mm;
+    padding:8mm;
+  }
 }
 </style>
 </head>
@@ -307,7 +396,7 @@ td input{
     </div>
 
     <div class="card">
-      <h3 style="margin:0 0 10px">Shop Details</h3>
+      <h3 style="margin:0 0 10px">Shop &amp; Print Settings</h3>
       <div class="field">
         <label>Shop Name</label>
         <input id="shopName" placeholder="Enter shop name">
@@ -325,6 +414,13 @@ td input{
           <label>GST / License No</label>
           <input id="shopGst" placeholder="GST / License">
         </div>
+      </div>
+      <div class="field">
+        <label>Print Paper Mode</label>
+        <select id="printMode">
+          <option value="thermal">Thermal Receipt (80mm / 58mm)</option>
+          <option value="a4">Standard A4 Sheet</option>
+        </select>
       </div>
       <button type="button" class="btn" id="btnSaveShop">Save Shop Details</button>
     </div>
@@ -421,35 +517,36 @@ td input{
 
     <!-- PRINT RECEIPT -->
     <div id="printReceipt">
-      <div class="card">
-        <div style="text-align:center;border-bottom:1px dashed #334155;padding-bottom:8px;margin-bottom:10px">
-          <h2 style="margin:0 0 4px" id="pShopName">CHICKEN SHOP</h2>
-          <div style="font-size:13px;white-space:pre-line" id="pShopAddress"></div>
-          <div style="font-size:13px;margin-top:3px" id="pShopMeta"></div>
+      <div class="receipt-sheet">
+        <div class="receipt-header">
+          <h2 class="receipt-shop" id="pShopName">CHICKEN SHOP</h2>
+          <div class="receipt-sub" id="pShopAddress"></div>
+          <div class="receipt-sub" id="pShopMeta"></div>
         </div>
-        <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:8px">
+        <div class="receipt-meta">
           <span>Receipt No: <span id="pReceiptNo"></span></span>
           <span>Date: <span id="pDate"></span></span>
         </div>
-        <div style="font-size:14px;font-weight:700;margin-bottom:8px">
+        <div class="receipt-cust">
           Customer: <span id="pCustName"></span>
         </div>
-        <table style="min-width:100%">
+        <table class="receipt-table">
           <thead>
             <tr>
-              <th>Chicken &amp; Box</th>
-              <th>Box Wt</th>
-              <th>Chicken Wt</th>
+              <th>Gross</th>
+              <th>Box</th>
+              <th>Chicken</th>
               <th>Rate</th>
-              <th>Amount</th>
+              <th>Amt</th>
             </tr>
           </thead>
           <tbody id="pBody"></tbody>
         </table>
-        <div style="margin-top:12px;padding-top:8px;border-top:1px dashed #334155;display:flex;justify-content:space-between;font-size:16px;font-weight:800">
-          <span>Chicken Wt: <span id="pTotWt"></span> KG</span>
+        <div class="receipt-summary">
+          <span>Wt: <span id="pTotWt"></span> KG</span>
           <span>Total: ₹<span id="pTotAmt"></span></span>
         </div>
+        <div class="receipt-foot">Thank you! Visit again</div>
       </div>
     </div>
   </section>
@@ -495,8 +592,8 @@ td input{
       <table style="min-width:100%">
         <thead>
           <tr>
-            <th>Chicken &amp; Box</th>
-            <th>Box Wt</th>
+            <th>Chicken &amp; Box Wt</th>
+            <th>Box Wt Only</th>
             <th>Chicken Wt</th>
             <th>Rate</th>
             <th>Amount</th>
@@ -556,7 +653,7 @@ function todayStr(){
   return `${y}-${m}-${day}`;
 }
 
-let shopInfo = JSON.parse(localStorage.getItem("sadik_shop_info") || '{"name":"","address":"","phone":"","gst":""}');
+let shopInfo = JSON.parse(localStorage.getItem("sadik_shop_info") || '{"name":"","address":"","phone":"","gst":"","printMode":"thermal"}');
 let customers = JSON.parse(localStorage.getItem("sadik_customers_v3") || "[]");
 let bills = JSON.parse(localStorage.getItem("sadik_bills_v3") || "[]");
 
@@ -571,6 +668,12 @@ let modalBillObj = null;
 
 const $ = id => document.getElementById(id);
 const TRASH_ICON = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14H6L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4h6v2"></path></svg>`;
+
+function applyPrintClass(){
+  const mode = shopInfo.printMode === "a4" ? "print-a4" : "print-thermal";
+  document.body.classList.remove("print-a4", "print-thermal");
+  document.body.classList.add(mode);
+}
 
 let toastTimer;
 function showToast(msg, type = "ok"){
@@ -640,6 +743,7 @@ async function initCloud(){
       localStorage.setItem("sadik_bills_v3", JSON.stringify(bills));
     }
 
+    applyPrintClass();
     fillShopInputs();
     renderDashboard();
     renderCustomers();
@@ -684,7 +788,14 @@ function fillShopInputs(){
   $("shopAddress").value = shopInfo.address || "";
   $("shopPhone").value = shopInfo.phone || "";
   $("shopGst").value = shopInfo.gst || "";
+  $("printMode").value = shopInfo.printMode === "a4" ? "a4" : "thermal";
 }
+
+$("printMode").addEventListener("change", () => {
+  shopInfo.printMode = $("printMode").value;
+  localStorage.setItem("sadik_shop_info", JSON.stringify(shopInfo));
+  applyPrintClass();
+});
 
 $("btnSaveShop").addEventListener("click", async () => {
   const name = $("shopName").value.trim();
@@ -696,9 +807,11 @@ $("btnSaveShop").addEventListener("click", async () => {
     name,
     address: $("shopAddress").value.trim(),
     phone: $("shopPhone").value.trim(),
-    gst: $("shopGst").value.trim()
+    gst: $("shopGst").value.trim(),
+    printMode: $("printMode").value === "a4" ? "a4" : "thermal"
   };
   localStorage.setItem("sadik_shop_info", JSON.stringify(shopInfo));
+  applyPrintClass();
 
   if(cloudReady){
     try{ await setDoc(doc(db, SHOP_COL, "main"), shopInfo, { merge: true }); }catch(e){}
@@ -955,11 +1068,12 @@ function buildBillObject(){
 }
 
 function fillAndPrintReceipt(bill){
+  applyPrintClass();
   $("pShopName").textContent = shopInfo.name || "CHICKEN SHOP";
   $("pShopAddress").textContent = shopInfo.address || "";
   const metaParts = [];
-  if(shopInfo.phone) metaParts.push("Phone: " + shopInfo.phone);
-  if(shopInfo.gst) metaParts.push("GST / Lic: " + shopInfo.gst);
+  if(shopInfo.phone) metaParts.push("Ph: " + shopInfo.phone);
+  if(shopInfo.gst) metaParts.push("GST/Lic: " + shopInfo.gst);
   $("pShopMeta").textContent = metaParts.join(" | ");
 
   $("pReceiptNo").textContent = "RCP-" + bill.receiptNo;
@@ -971,8 +1085,8 @@ function fillAndPrintReceipt(bill){
       <td>${Number(it.gross).toFixed(3)}</td>
       <td>${Number(it.boxOnly).toFixed(3)}</td>
       <td><strong>${Number(it.chickenWt).toFixed(3)}</strong></td>
-      <td>₹${Number(it.rate).toFixed(2)}</td>
-      <td><strong>₹${Number(it.amount).toFixed(2)}</strong></td>
+      <td>${Number(it.rate).toFixed(2)}</td>
+      <td><strong>${Number(it.amount).toFixed(2)}</strong></td>
     </tr>`).join("");
 
   $("pTotWt").textContent = Number(bill.totalChicken).toFixed(3);
@@ -997,17 +1111,14 @@ async function saveBillInternal(shouldPrint){
     try{ await setDoc(doc(db, BILL_COL, bill.id), bill, { merge: true }); }catch(e){}
   }
 
+  activeDraftBillId = bill.id;
+  activeDraftReceiptNo = bill.receiptNo;
+  renderBill();
+
   if(shouldPrint){
-    // Keep same bill ID so printing after saving does not create a duplicate bill
-    activeDraftBillId = bill.id;
-    activeDraftReceiptNo = bill.receiptNo;
-    renderBill();
     showToast("Saved & Printing RCP-" + bill.receiptNo, "ok");
     fillAndPrintReceipt(bill);
   }else{
-    activeDraftBillId = bill.id;
-    activeDraftReceiptNo = bill.receiptNo;
-    renderBill();
     showToast("Saved RCP-" + bill.receiptNo, "ok");
   }
 }
@@ -1160,6 +1271,7 @@ $("btnTabCust").addEventListener("click", () => switchTab("cust"));
 $("btnTabBill").addEventListener("click", () => switchTab("bill"));
 $("btnTabReport").addEventListener("click", () => switchTab("report"));
 
+applyPrintClass();
 ensureReceiptNumbers();
 $("dashDate").value = todayStr();
 fillShopInputs();
