@@ -5,10 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Chicken Shop Billing</title>
 
-<!-- App Icons for iPhone & Android Home Screen -->
 <link rel="icon" type="image/png" href="icon.png">
- <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Chicken Billing">
 <meta name="theme-color" content="#0f172a">
@@ -341,10 +340,29 @@ td input{
 }
 
 @media print{
-  body{background:#fff;margin:0;padding:0}
-  .top-tabs,.no-print,#toast,.modal-backdrop{display:none!important}
-  .wrap{padding:0;margin:0;max-width:100%}
-  #printReceipt{display:block!important}
+  @page{margin:6mm}
+  body{
+    background:#fff!important;
+    margin:0!important;
+    padding:0!important;
+  }
+  .top-tabs,.no-print,#toast,.modal-backdrop,.wrap > section:not(#tabBill){
+    display:none!important;
+  }
+  #tabBill{
+    display:block!important;
+  }
+  .wrap{
+    padding:0!important;
+    margin:0!important;
+    max-width:100%!important;
+  }
+  #printReceipt{
+    display:block!important;
+    visibility:visible!important;
+    position:static!important;
+    width:100%!important;
+  }
 
   body.print-thermal .receipt-sheet{
     width:76mm;
@@ -365,7 +383,7 @@ td input{
   body.print-a4 .receipt-sheet{
     width:100%;
     max-width:190mm;
-    padding:8mm;
+    padding:4mm;
   }
 }
 </style>
